@@ -3,260 +3,351 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Infografía: Attention Is All You Need</title>
+    <title>Infografía Interactiva: Attention Is All You Need</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        dark: '#05050a',
+                        card: '#0f111a',
+                        neon: {
+                            cyan: '#00f2fe',
+                            pink: '#fe0979',
+                            purple: '#8a2be2',
+                            green: '#00ff87'
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* slate-900 */
-            color: #f8fafc; /* slate-50 */
+            background-color: #05050a;
+            color: #f8fafc;
+            overflow-x: hidden;
         }
-        .gradient-text {
-            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        
+        /* Efectos de Texto Neón */
+        .text-glow-cyan { text-shadow: 0 0 15px rgba(0, 242, 254, 0.6); }
+        .text-glow-pink { text-shadow: 0 0 15px rgba(254, 9, 121, 0.6); }
+        
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(15, 17, 26, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .card-hover {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .card-hover:hover {
+        .glass-card:hover {
+            border-color: rgba(0, 242, 254, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(0, 242, 254, 0.2);
             transform: translateY(-5px);
-            box-shadow: 0 10px 25px -5px rgba(129, 140, 248, 0.3);
         }
-        .floating {
-            animation: float 6s ease-in-out infinite;
+
+        /* Hover interactivo para QKV */
+        .qkv-highlight { transition: all 0.3s ease; }
+        .q-active { color: #00f2fe; text-shadow: 0 0 10px #00f2fe; transform: scale(1.2); display: inline-block; }
+        .k-active { color: #fe0979; text-shadow: 0 0 10px #fe0979; transform: scale(1.2); display: inline-block; }
+        .v-active { color: #8a2be2; text-shadow: 0 0 10px #8a2be2; transform: scale(1.2); display: inline-block; }
+
+        /* Scroll Reveal Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
         }
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-            100% { transform: translateY(0px); }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
         }
-        .connection-line {
+
+        /* Línea conectora animada */
+        .glow-line {
             width: 2px;
-            background: linear-gradient(to bottom, #38bdf8, #c084fc);
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, #00f2fe, #fe0979, transparent);
             margin: 0 auto;
+            position: relative;
+        }
+        .glow-line::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -2px; width: 6px; height: 100%;
+            background: linear-gradient(to bottom, transparent, #00f2fe, #fe0979, transparent);
+            filter: blur(5px);
+            opacity: 0.6;
         }
     </style>
 </head>
-<body class="antialiased overflow-x-hidden">
+<body class="antialiased selection:bg-neon-cyan selection:text-dark">
+
+    <!-- Background Animado -->
+    <div class="fixed inset-0 w-full h-full z-[-1] overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-neon-purple/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[40%] h-[40%] bg-neon-cyan/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] bg-neon-pink/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+    </div>
 
     <!-- Hero Section -->
-    <header class="relative pt-20 pb-16 md:pt-32 md:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/40 via-slate-900 to-slate-900"></div>
-        <div class="inline-flex items-center space-x-2 bg-slate-800 rounded-full px-4 py-1.5 mb-6 text-sm font-medium text-indigo-300 border border-slate-700">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
+    <header class="relative pt-24 pb-16 md:pt-32 md:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center reveal active">
+        <div class="inline-flex items-center space-x-2 glass-card rounded-full px-5 py-2 mb-8 text-sm font-semibold text-neon-cyan border-neon-cyan/30 shadow-[0_0_15px_rgba(0,242,254,0.2)]">
+            <i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i>
             <span>NIPS 2017 • Vaswani et al.</span>
         </div>
-        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
+        <h1 class="text-6xl md:text-8xl font-black tracking-tighter mb-6 leading-tight">
             Attention Is <br class="hidden md:block" />
-            <span class="gradient-text">All You Need</span>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink animate-pulse-slow">All You Need</span>
         </h1>
-        <p class="mt-4 max-w-2xl text-lg md:text-xl text-slate-400 mx-auto">
-            El artículo científico que revolucionó el Procesamiento de Lenguaje Natural (NLP) e introdujo la arquitectura <strong>Transformer</strong>, la base de modelos modernos como GPT y BERT.
+        <p class="mt-6 max-w-3xl text-xl text-gray-400 mx-auto font-light leading-relaxed">
+            El paper científico que revolucionó la Inteligencia Artificial, introduciendo la arquitectura 
+            <strong class="text-white border-b-2 border-neon-pink">Transformer</strong>, 
+            el cerebro detrás de ChatGPT, Gemini y Claude.
         </p>
     </header>
 
-    <!-- Línea conectora -->
-    <div class="h-16 connection-line opacity-50"></div>
+    <div class="glow-line reveal"></div>
 
     <!-- 1. El Problema -->
-    <section class="py-12 px-4 max-w-6xl mx-auto">
-        <div class="text-center mb-12">
-            <h2 class="text-3xl font-bold mb-4">El Problema: La Secuencialidad</h2>
-            <p class="text-slate-400 max-w-2xl mx-auto">Antes de 2017, los modelos dominantes para traducción (RNNs, LSTMs) tenían graves limitaciones estructurales.</p>
+    <section class="py-16 px-4 max-w-6xl mx-auto reveal">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white"><span class="text-neon-pink">El Problema:</span> La Secuencialidad</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto text-lg">Antes de 2017, las redes neuronales leían el texto como humanos: una palabra a la vez. Esto traía dos problemas fatales.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-8">
-            <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700 card-hover">
-                <div class="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center mb-6 text-red-400">
-                    <i data-lucide="hourglass" class="w-6 h-6"></i>
+            <div class="glass-card p-8 rounded-3xl group">
+                <div class="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mb-6 text-red-500 group-hover:bg-red-500/20 group-hover:scale-110 transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.1)] group-hover:shadow-[0_0_25px_rgba(239,68,68,0.4)]">
+                    <i data-lucide="hourglass" class="w-8 h-8"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">Procesamiento Lento</h3>
-                <p class="text-slate-400">Las Redes Neuronales Recurrentes (RNN) procesan datos palabra por palabra en orden. Esto hace imposible la paralelización durante el entrenamiento.</p>
+                <h3 class="text-2xl font-bold mb-3 text-white">Cuello de Botella (RNNs)</h3>
+                <p class="text-gray-400 leading-relaxed">Las Redes Neuronales Recurrentes procesan datos en orden estricto. La palabra #100 debe esperar a las 99 anteriores. <strong class="text-red-400">Cero paralelización.</strong></p>
             </div>
-            <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700 card-hover">
-                <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center mb-6 text-orange-400">
-                    <i data-lucide="unplug" class="w-6 h-6"></i>
+            <div class="glass-card p-8 rounded-3xl group">
+                <div class="w-16 h-16 bg-orange-500/10 rounded-2xl flex items-center justify-center mb-6 text-orange-400 group-hover:bg-orange-500/20 group-hover:scale-110 transition-all duration-300 shadow-[0_0_15px_rgba(249,115,22,0.1)] group-hover:shadow-[0_0_25px_rgba(249,115,22,0.4)]">
+                    <i data-lucide="brain-circuit" class="w-8 h-8"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">Olvido a Largo Plazo</h3>
-                <p class="text-slate-400">Al procesar secuencias largas, la información de las primeras palabras se diluye, perdiendo el contexto general de la frase.</p>
+                <h3 class="text-2xl font-bold mb-3 text-white">Amnesia a Largo Plazo</h3>
+                <p class="text-gray-400 leading-relaxed">Al procesar textos largos, la red "olvida" el contexto inicial cuando llega al final. La información se diluye en cada paso temporal.</p>
             </div>
         </div>
     </section>
 
-    <!-- Línea conectora -->
-    <div class="h-16 connection-line opacity-50"></div>
+    <div class="glow-line reveal"></div>
 
     <!-- 2. La Solución -->
-    <section class="py-12 px-4 max-w-6xl mx-auto">
-        <div class="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-3xl p-8 md:p-12 relative overflow-hidden shadow-2xl">
-            <!-- Deco -->
-            <div class="absolute -right-10 -top-10 opacity-10 floating">
-                <i data-lucide="cpu" class="w-64 h-64"></i>
-            </div>
-            
-            <div class="relative z-10 md:w-2/3">
-                <div class="inline-block bg-white/10 px-3 py-1 rounded-full text-indigo-200 text-sm font-semibold mb-4 backdrop-blur-sm border border-white/20">
-                    La Gran Innovación
+    <section class="py-16 px-4 max-w-6xl mx-auto reveal">
+        <div class="relative rounded-[2rem] p-[2px] bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink shadow-[0_0_40px_rgba(138,43,226,0.3)] hover:shadow-[0_0_60px_rgba(138,43,226,0.5)] transition-shadow duration-500">
+            <div class="bg-card h-full w-full rounded-[calc(2rem-2px)] p-8 md:p-14 relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 opacity-20 animate-pulse-slow">
+                    <i data-lucide="hexagon" class="w-96 h-96 text-neon-cyan"></i>
                 </div>
-                <h2 class="text-4xl font-bold mb-6">El Transformer</h2>
-                <p class="text-lg text-indigo-100 mb-6 leading-relaxed">
-                    Una arquitectura que prescinde <strong>completamente</strong> de la recurrencia y las convoluciones. En su lugar, utiliza únicamente mecanismos de atención para extraer dependencias globales entre la entrada y la salida.
-                </p>
-                <ul class="space-y-4">
-                    <li class="flex items-center text-indigo-200">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 mr-3 text-green-400"></i>
-                        Altamente paralelizable (entrenamiento más rápido).
-                    </li>
-                    <li class="flex items-center text-indigo-200">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 mr-3 text-green-400"></i>
-                        Acceso directo a cualquier parte del contexto, sin importar la distancia.
-                    </li>
-                </ul>
+                
+                <div class="relative z-10 md:w-3/4">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full text-neon-cyan text-sm font-bold tracking-widest uppercase bg-neon-cyan/10 border border-neon-cyan/20 mb-6">
+                        <i data-lucide="lightbulb" class="w-4 h-4 mr-2"></i> La Revelación
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black mb-6 text-white text-glow-cyan">El Modelo Transformer</h2>
+                    <p class="text-xl text-gray-300 mb-8 leading-relaxed font-light">
+                        ¿Y si eliminamos la recurrencia por completo? El Transformer procesa <strong class="text-neon-cyan font-bold">todas las palabras al mismo tiempo</strong>, usando un mecanismo de "Atención" para descubrir cómo se relacionan entre sí.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex items-center bg-white/5 px-6 py-3 rounded-xl border border-white/10">
+                            <i data-lucide="zap" class="w-6 h-6 mr-3 text-yellow-400"></i>
+                            <span class="font-semibold text-white">100% Paralelizable</span>
+                        </div>
+                        <div class="flex items-center bg-white/5 px-6 py-3 rounded-xl border border-white/10">
+                            <i data-lucide="network" class="w-6 h-6 mr-3 text-neon-green"></i>
+                            <span class="font-semibold text-white">Contexto Global Instantáneo</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Línea conectora -->
-    <div class="h-16 connection-line opacity-50"></div>
+    <div class="glow-line reveal"></div>
 
-    <!-- 3. Conceptos Core -->
-    <section class="py-12 px-4 max-w-6xl mx-auto">
+    <!-- 3. Conceptos Core (Interactivo) -->
+    <section class="py-16 px-4 max-w-6xl mx-auto reveal">
         <div class="text-center mb-16">
-            <h2 class="text-3xl font-bold mb-4">Mecanismos Principales</h2>
-            <p class="text-slate-400 max-w-2xl mx-auto">La magia matemática detrás del rendimiento del Transformer.</p>
+            <h2 class="text-4xl font-bold mb-4 text-white">La Magia Matemática</h2>
+            <p class="text-gray-400 max-w-2xl mx-auto text-lg">Pasa el ratón por encima de los elementos para entender la fórmula de la Atención.</p>
         </div>
 
         <div class="space-y-16">
-            <!-- QKV -->
-            <div class="flex flex-col md:flex-row items-center gap-12">
-                <div class="md:w-1/2">
-                    <h3 class="text-2xl font-bold mb-4 flex items-center">
-                        <i data-lucide="zap" class="w-6 h-6 mr-3 text-yellow-400"></i>
-                        Scaled Dot-Product Attention
-                    </h3>
-                    <p class="text-slate-400 mb-6">
-                        El núcleo de la "atención". El modelo asocia cada palabra con otras en la frase utilizando tres matrices:
-                    </p>
-                    <div class="space-y-4">
-                        <div class="bg-slate-800 p-4 rounded-lg border border-slate-700 flex items-start">
-                            <span class="bg-blue-500/20 text-blue-400 font-bold px-2 py-1 rounded mr-4">Q</span>
+            <!-- QKV Interactivo -->
+            <div class="flex flex-col lg:flex-row items-stretch gap-8">
+                <div class="lg:w-1/2 space-y-4">
+                    <!-- Cards interactivas con eventos de ratón -->
+                    <div class="glass-card p-6 rounded-2xl cursor-pointer hover:border-neon-cyan" 
+                         onmouseenter="highlightFormula('q')" onmouseleave="removeHighlight('q')">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-neon-cyan/20 rounded-xl flex items-center justify-center text-neon-cyan font-bold text-2xl mr-4 shadow-[0_0_15px_rgba(0,242,254,0.3)]">Q</div>
                             <div>
-                                <strong class="block text-white">Query (Consulta)</strong>
-                                <span class="text-sm text-slate-400">Lo que la palabra actual está buscando.</span>
+                                <strong class="block text-xl text-white">Query (Consulta)</strong>
+                                <span class="text-gray-400">Lo que la palabra actual está "buscando" comprender.</span>
                             </div>
                         </div>
-                        <div class="bg-slate-800 p-4 rounded-lg border border-slate-700 flex items-start">
-                            <span class="bg-pink-500/20 text-pink-400 font-bold px-2 py-1 rounded mr-4">K</span>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl cursor-pointer hover:border-neon-pink"
+                         onmouseenter="highlightFormula('k')" onmouseleave="removeHighlight('k')">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-neon-pink/20 rounded-xl flex items-center justify-center text-neon-pink font-bold text-2xl mr-4 shadow-[0_0_15px_rgba(254,9,121,0.3)]">K</div>
                             <div>
-                                <strong class="block text-white">Key (Clave)</strong>
-                                <span class="text-sm text-slate-400">Lo que otras palabras tienen para ofrecer.</span>
+                                <strong class="block text-xl text-white">Key (Clave)</strong>
+                                <span class="text-gray-400">La "etiqueta" que describe lo que otras palabras contienen.</span>
                             </div>
                         </div>
-                        <div class="bg-slate-800 p-4 rounded-lg border border-slate-700 flex items-start">
-                            <span class="bg-purple-500/20 text-purple-400 font-bold px-2 py-1 rounded mr-4">V</span>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl cursor-pointer hover:border-neon-purple"
+                         onmouseenter="highlightFormula('v')" onmouseleave="removeHighlight('v')">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-neon-purple/20 rounded-xl flex items-center justify-center text-neon-purple font-bold text-2xl mr-4 shadow-[0_0_15px_rgba(138,43,226,0.3)]">V</div>
                             <div>
-                                <strong class="block text-white">Value (Valor)</strong>
-                                <span class="text-sm text-slate-400">El significado real que se extraerá si hay coincidencia.</span>
+                                <strong class="block text-xl text-white">Value (Valor)</strong>
+                                <span class="text-gray-400">El significado real que se extraerá si Q y K coinciden.</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="md:w-1/2 bg-slate-800 p-8 rounded-2xl flex justify-center items-center shadow-inner border border-slate-700">
-                    <div class="text-center font-mono bg-slate-900 p-6 rounded-xl border border-slate-600 shadow-lg">
-                        <div class="text-sm text-slate-400 mb-2">Fórmula Matemática</div>
-                        <div class="text-xl md:text-2xl text-white">
-                            Attention(Q, K, V) = softmax(<span class="text-blue-400 border-b border-slate-500 pb-1">QK<sup>T</sup></span> / <span class="text-pink-400">√d<sub>k</sub></span>) V
-                        </div>
+
+                <!-- Pizarra de la Fórmula -->
+                <div class="lg:w-1/2 glass-card p-8 rounded-2xl flex flex-col justify-center items-center relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-neon-cyan/5 to-neon-purple/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="text-neon-cyan/50 text-sm font-mono tracking-widest uppercase mb-6 z-10 border border-neon-cyan/20 px-4 py-1 rounded-full">
+                        Scaled Dot-Product Attention
                     </div>
+                    
+                    <div class="text-3xl md:text-5xl font-mono text-white text-center z-10 leading-relaxed">
+                        <span class="text-gray-500 text-2xl md:text-4xl">Attention(</span>
+                        <span id="form-q-arg" class="qkv-highlight text-neon-cyan">Q</span>, 
+                        <span id="form-k-arg" class="qkv-highlight text-neon-pink">K</span>, 
+                        <span id="form-v-arg" class="qkv-highlight text-neon-purple">V</span>
+                        <span class="text-gray-500 text-2xl md:text-4xl">) =</span> 
+                        <br class="hidden md:block"/>
+                        softmax<span class="text-gray-500 text-2xl md:text-4xl">(</span>
+                        <span class="inline-block border-b-2 border-gray-600 pb-2 px-2">
+                            <span id="form-q-math" class="qkv-highlight font-bold text-neon-cyan">Q</span><span id="form-k-math" class="qkv-highlight font-bold text-neon-pink">K</span><sup class="text-xl text-gray-400">T</sup>
+                        </span>
+                        <span class="text-gray-500 text-2xl md:text-4xl">)</span>
+                        <span id="form-v-math" class="qkv-highlight font-bold text-neon-purple">V</span>
+                    </div>
+                    <div class="text-gray-500 mt-2 z-10 font-mono text-lg ml-32 md:ml-48">√d<sub>k</sub></div>
                 </div>
             </div>
 
             <!-- Multi-Head & Positional -->
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700 card-hover">
-                    <div class="flex items-center mb-4 text-indigo-400">
-                        <i data-lucide="layers" class="w-8 h-8 mr-3"></i>
-                        <h3 class="text-xl font-bold text-white">Multi-Head Attention</h3>
+            <div class="grid md:grid-cols-2 gap-8 mt-12">
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 text-neon-cyan/10 group-hover:text-neon-cyan/20 transition-colors transform group-hover:rotate-12 duration-500">
+                        <i data-lucide="layers" class="w-40 h-40"></i>
                     </div>
-                    <p class="text-slate-400">
-                        En lugar de calcular la atención una sola vez, se proyectan las Q, K y V varias veces (cabezales) en paralelo. Esto permite al modelo enfocarse en diferentes aspectos del lenguaje simultáneamente (ej. sintaxis, semántica, género).
+                    <h3 class="text-2xl font-bold text-white mb-4 flex items-center relative z-10">
+                        <span class="w-3 h-3 rounded-full bg-neon-cyan mr-3 shadow-[0_0_10px_#00f2fe]"></span>
+                        Multi-Head Attention
+                    </h3>
+                    <p class="text-gray-400 relative z-10 leading-relaxed">
+                        El modelo divide la información en múltiples "cabezales". Uno puede prestar atención a la gramática, otro a las rimas, otro al sujeto de la frase. <strong>Múltiples perspectivas simultáneas.</strong>
                     </p>
                 </div>
-                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700 card-hover">
-                    <div class="flex items-center mb-4 text-emerald-400">
-                        <i data-lucide="map-pin" class="w-8 h-8 mr-3"></i>
-                        <h3 class="text-xl font-bold text-white">Positional Encoding</h3>
+                
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 text-neon-green/10 group-hover:text-neon-green/20 transition-colors transform group-hover:-rotate-12 duration-500">
+                        <i data-lucide="waves" class="w-40 h-40"></i>
                     </div>
-                    <p class="text-slate-400">
-                        Al no tener recurrencia, el modelo procesa todas las palabras a la vez y "no sabe" su orden. Se añaden señales matemáticas (senos y cosenos) a los vectores de entrada para inyectar información sobre la posición relativa y absoluta de los tokens.
+                    <h3 class="text-2xl font-bold text-white mb-4 flex items-center relative z-10">
+                        <span class="w-3 h-3 rounded-full bg-neon-green mr-3 shadow-[0_0_10px_#00ff87]"></span>
+                        Positional Encoding
+                    </h3>
+                    <p class="text-gray-400 relative z-10 leading-relaxed">
+                        Como entra todo a la vez, se pierde el orden de las palabras. Se inyectan ondas matemáticas (senos y cosenos) a los datos para que la red sepa <strong>la posición exacta</strong> de cada palabra.
                     </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Línea conectora -->
-    <div class="h-16 connection-line opacity-50"></div>
+    <div class="glow-line reveal"></div>
 
-    <!-- 4. Arquitectura Visual (Simplificada) -->
-    <section class="py-12 px-4 max-w-4xl mx-auto">
-        <h2 class="text-3xl font-bold mb-10 text-center">Arquitectura General</h2>
+    <!-- 4. Arquitectura Visual -->
+    <section class="py-16 px-4 max-w-5xl mx-auto reveal">
+        <h2 class="text-4xl font-bold mb-16 text-center text-white">Arquitectura General</h2>
         
-        <div class="flex flex-col md:flex-row gap-8 justify-center items-center">
+        <div class="flex flex-col md:flex-row gap-12 justify-center items-center">
             
             <!-- Encoder Block -->
-            <div class="w-full md:w-64 bg-slate-800 border-2 border-indigo-500/50 rounded-xl p-6 relative">
-                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-indigo-600 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
+            <div class="w-full md:w-80 glass-card border-l-4 border-l-neon-cyan rounded-2xl p-6 relative group hover:shadow-[0_0_30px_rgba(0,242,254,0.15)]">
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-neon-cyan text-dark px-4 py-1 rounded-full text-sm font-black tracking-widest shadow-[0_0_15px_rgba(0,242,254,0.5)]">
                     ENCODER (Nx6)
                 </div>
-                <div class="space-y-4 mt-4 text-center">
-                    <div class="bg-indigo-900/50 border border-indigo-500/30 p-3 rounded font-medium text-sm">
-                        Feed Forward
-                    </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="bg-indigo-900/50 border border-indigo-500/30 p-3 rounded font-medium text-sm">
-                        Add & Norm
-                    </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="bg-blue-900/50 border border-blue-500/30 p-3 rounded font-medium text-sm text-blue-200">
+                <div class="space-y-3 mt-6 text-center font-mono">
+                    <div class="bg-dark/80 border border-gray-700 p-3 rounded-xl text-gray-300 hover:border-neon-cyan/50 transition-colors">Feed Forward</div>
+                    <div class="flex justify-center text-neon-cyan animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="bg-dark/80 border border-gray-700 p-3 rounded-xl text-gray-300 hover:border-neon-cyan/50 transition-colors">Add & Norm</div>
+                    <div class="flex justify-center text-neon-cyan animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="bg-neon-cyan/10 border border-neon-cyan/30 p-4 rounded-xl font-bold text-neon-cyan shadow-[inset_0_0_10px_rgba(0,242,254,0.1)]">
                         Multi-Head Attention
                     </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="text-xs text-slate-400 border-t border-slate-700 pt-3">
-                        Inputs + Positional Encoding
+                    <div class="flex justify-center text-neon-cyan animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="text-xs text-gray-500 pt-2 flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-neon-cyan"></i>
+                        Inputs + Positional Enc.
                     </div>
                 </div>
             </div>
 
-            <i data-lucide="arrow-right" class="w-8 h-8 text-slate-600 hidden md:block"></i>
-            <i data-lucide="arrow-down" class="w-8 h-8 text-slate-600 md:hidden"></i>
+            <!-- Conector Central -->
+            <div class="flex md:flex-col items-center gap-2 relative">
+                <div class="hidden md:block absolute w-32 h-1 bg-gradient-to-r from-neon-cyan to-neon-pink top-1/2 -translate-y-1/2 z-0 opacity-50"></div>
+                <i data-lucide="arrow-right" class="w-10 h-10 text-white z-10 hidden md:block bg-dark rounded-full shadow-[0_0_15px_rgba(255,255,255,0.2)]"></i>
+                <i data-lucide="arrow-down" class="w-10 h-10 text-white z-10 md:hidden bg-dark rounded-full shadow-[0_0_15px_rgba(255,255,255,0.2)]"></i>
+            </div>
 
             <!-- Decoder Block -->
-            <div class="w-full md:w-64 bg-slate-800 border-2 border-purple-500/50 rounded-xl p-6 relative">
-                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-purple-600 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
+            <div class="w-full md:w-80 glass-card border-l-4 border-l-neon-pink rounded-2xl p-6 relative group hover:shadow-[0_0_30px_rgba(254,9,121,0.15)]">
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-neon-pink text-white px-4 py-1 rounded-full text-sm font-black tracking-widest shadow-[0_0_15px_rgba(254,9,121,0.5)]">
                     DECODER (Nx6)
                 </div>
-                <div class="space-y-4 mt-4 text-center">
-                    <div class="bg-indigo-900/50 border border-indigo-500/30 p-3 rounded font-medium text-sm">
-                        Linear + Softmax
+                <div class="space-y-3 mt-6 text-center font-mono">
+                    <div class="bg-dark/80 border border-gray-700 p-3 rounded-xl text-gray-300 hover:border-neon-pink/50">Linear + Softmax</div>
+                    <div class="flex justify-center text-neon-pink animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="bg-dark/80 border border-gray-700 p-3 rounded-xl text-gray-300 hover:border-neon-pink/50">Feed Forward</div>
+                    <div class="flex justify-center text-neon-pink animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="bg-neon-cyan/10 border border-neon-cyan/30 p-3 rounded-xl font-bold text-neon-cyan">
+                        Multi-Head Attention<br><span class="text-[10px] text-gray-400 font-normal">(Sobre el Encoder)</span>
                     </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="bg-indigo-900/50 border border-indigo-500/30 p-3 rounded font-medium text-sm">
-                        Feed Forward
-                    </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="bg-blue-900/50 border border-blue-500/30 p-3 rounded font-medium text-sm text-blue-200">
-                        Multi-Head Attention<br><span class="text-[10px] text-blue-400">(Over Encoder Output)</span>
-                    </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="bg-pink-900/50 border border-pink-500/30 p-3 rounded font-medium text-sm text-pink-200">
+                    <div class="flex justify-center text-neon-pink animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="bg-neon-pink/10 border border-neon-pink/30 p-3 rounded-xl font-bold text-neon-pink shadow-[inset_0_0_10px_rgba(254,9,121,0.1)]">
                         Masked Multi-Head
                     </div>
-                    <div class="flex justify-center my-1"><i data-lucide="arrow-up" class="w-4 h-4 text-slate-500"></i></div>
-                    <div class="text-xs text-slate-400 border-t border-slate-700 pt-3">
+                    <div class="flex justify-center text-neon-pink animate-pulse"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+                    <div class="text-xs text-gray-500 pt-2 flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-neon-pink"></i>
                         Outputs + Positional Enc.
                     </div>
                 </div>
@@ -265,59 +356,122 @@
         </div>
     </section>
 
-    <!-- Línea conectora -->
-    <div class="h-16 connection-line opacity-50"></div>
+    <div class="glow-line reveal"></div>
 
-    <!-- 5. Resultados e Impacto -->
-    <section class="py-16 px-4 max-w-6xl mx-auto mb-12">
-        <div class="bg-slate-800 rounded-3xl p-8 border border-slate-700 shadow-xl">
-            <h2 class="text-3xl font-bold mb-8 text-center flex items-center justify-center">
-                <i data-lucide="trophy" class="w-8 h-8 mr-3 text-yellow-500"></i>
-                Resultados y Legado
+    <!-- 5. Resultados -->
+    <section class="py-16 px-4 max-w-6xl mx-auto mb-16 reveal">
+        <div class="glass-card rounded-[2.5rem] p-10 relative overflow-hidden border border-gray-800">
+            <!-- Glow background -->
+            <div class="absolute inset-0 bg-gradient-to-b from-neon-purple/10 to-transparent"></div>
+            
+            <h2 class="text-4xl font-bold mb-12 text-center text-white relative z-10 flex items-center justify-center">
+                <i data-lucide="trophy" class="w-10 h-10 mr-4 text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]"></i>
+                Resultados y Legado SOTA
             </h2>
             
-            <div class="grid md:grid-cols-3 gap-6 text-center">
-                <div class="p-6 rounded-xl bg-slate-900/50 border border-slate-700">
-                    <div class="text-4xl font-black text-indigo-400 mb-2">28.4</div>
-                    <div class="text-sm font-bold text-white mb-1">Puntuación BLEU</div>
-                    <div class="text-xs text-slate-400">Nuevo Estado del Arte (SOTA) en traducción Inglés a Alemán (WMT 2014).</div>
+            <div class="grid md:grid-cols-3 gap-6 text-center relative z-10">
+                <div class="p-8 rounded-2xl bg-dark/60 border border-neon-cyan/20 hover:border-neon-cyan/60 transition-colors group">
+                    <div class="text-5xl font-black text-neon-cyan mb-2 group-hover:scale-110 transition-transform text-glow-cyan">28.4</div>
+                    <div class="text-sm font-bold text-white uppercase tracking-wider mb-2">BLEU Score</div>
+                    <div class="text-sm text-gray-400">Récord en traducción Inglés a Alemán, superando ensembles.</div>
                 </div>
-                <div class="p-6 rounded-xl bg-slate-900/50 border border-slate-700">
-                    <div class="text-4xl font-black text-purple-400 mb-2">41.0</div>
-                    <div class="text-sm font-bold text-white mb-1">Puntuación BLEU</div>
-                    <div class="text-xs text-slate-400">Nuevo SOTA en traducción Inglés a Francés, superando modelos anteriores.</div>
+                <div class="p-8 rounded-2xl bg-dark/60 border border-neon-pink/20 hover:border-neon-pink/60 transition-colors group">
+                    <div class="text-5xl font-black text-neon-pink mb-2 group-hover:scale-110 transition-transform text-glow-pink">41.0</div>
+                    <div class="text-sm font-bold text-white uppercase tracking-wider mb-2">BLEU Score</div>
+                    <div class="text-sm text-gray-400">Nuevo estado del arte en traducción Inglés a Francés.</div>
                 </div>
-                <div class="p-6 rounded-xl bg-slate-900/50 border border-slate-700">
-                    <div class="text-4xl font-black text-emerald-400 mb-2 flex justify-center items-center">
-                        <i data-lucide="trending-down" class="w-8 h-8 mr-1"></i> Coste
+                <div class="p-8 rounded-2xl bg-dark/60 border border-neon-green/20 hover:border-neon-green/60 transition-colors group">
+                    <div class="text-5xl font-black text-neon-green mb-2 flex justify-center items-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="zap" class="w-10 h-10 drop-shadow-[0_0_15px_rgba(0,255,135,0.5)]"></i>
                     </div>
-                    <div class="text-sm font-bold text-white mb-1">Entrenamiento Eficiente</div>
-                    <div class="text-xs text-slate-400">Entrenado en 3.5 días con 8 GPUs, una fracción del costo de los mejores modelos previos.</div>
+                    <div class="text-sm font-bold text-white uppercase tracking-wider mb-2">Eficiencia Extrema</div>
+                    <div class="text-sm text-gray-400">Entrenado en solo 3.5 días (8 GPUs), fragmento del costo habitual.</div>
                 </div>
             </div>
 
-            <div class="mt-10 p-6 bg-indigo-900/30 rounded-xl border border-indigo-500/30 text-center">
-                <p class="text-indigo-200 font-medium text-lg flex items-center justify-center flex-wrap gap-2">
-                    <i data-lucide="rocket" class="w-6 h-6 text-indigo-400"></i>
-                    Este paper sentó las bases para todos los Modelos Fundacionales modernos (LLMs): 
-                    <span class="font-bold text-white bg-indigo-500/40 px-2 py-0.5 rounded">GPT</span>
-                    <span class="font-bold text-white bg-indigo-500/40 px-2 py-0.5 rounded">BERT</span>
-                    <span class="font-bold text-white bg-indigo-500/40 px-2 py-0.5 rounded">Claude</span>
-                    <span class="font-bold text-white bg-indigo-500/40 px-2 py-0.5 rounded">Gemini</span>
-                </p>
+            <div class="mt-12 p-1 relative z-10 rounded-2xl bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink">
+                <div class="bg-card rounded-xl p-8 text-center h-full">
+                    <p class="text-gray-300 font-medium text-lg lg:text-xl flex flex-col md:flex-row items-center justify-center gap-4">
+                        <i data-lucide="rocket" class="w-8 h-8 text-neon-purple animate-bounce"></i>
+                        <span>La base evolutiva de los LLMs modernos:</span>
+                        <span class="flex gap-3 mt-4 md:mt-0">
+                            <span class="font-bold text-white bg-white/10 border border-white/20 px-3 py-1 rounded-lg shadow-[0_0_10px_rgba(255,255,255,0.1)]">GPT</span>
+                            <span class="font-bold text-white bg-white/10 border border-white/20 px-3 py-1 rounded-lg shadow-[0_0_10px_rgba(255,255,255,0.1)]">BERT</span>
+                            <span class="font-bold text-white bg-white/10 border border-white/20 px-3 py-1 rounded-lg shadow-[0_0_10px_rgba(255,255,255,0.1)]">Gemini</span>
+                        </span>
+                    </p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="text-center py-8 text-slate-500 border-t border-slate-800">
-        <p class="text-sm">Infogía generada basada en "Attention Is All You Need" (NIPS 2017).</p>
-        <p class="text-xs mt-2">Hecho con HTML, Tailwind CSS y Lucide Icons.</p>
+    <!-- Footer Autor -->
+    <footer class="text-center py-16 border-t border-gray-900 relative reveal">
+        
+        <!-- Tarjeta de Autor Premium -->
+        <div class="max-w-xl mx-auto relative group mb-12 cursor-default">
+            <!-- Glow background para la tarjeta del autor -->
+            <div class="absolute -inset-1 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink rounded-3xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+            
+            <div class="relative bg-card ring-1 ring-gray-800 rounded-3xl p-8 flex flex-col sm:flex-row items-center gap-6 transform transition-all hover:scale-[1.02]">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-neon-cyan rounded-2xl blur opacity-50"></div>
+                    <div class="bg-gradient-to-br from-neon-purple to-neon-cyan p-4 rounded-2xl text-white relative z-10 shadow-2xl">
+                        <i data-lucide="user-check" class="w-10 h-10"></i>
+                    </div>
+                </div>
+                
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex items-center space-x-2 bg-neon-cyan/10 rounded-full px-3 py-1 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+                        <p class="text-xs font-bold text-neon-cyan uppercase tracking-widest">Desarrollador / Autor</p>
+                    </div>
+                    <p class="text-2xl font-black text-white tracking-tight">Saul Adain Huillca Rodriguez</p>
+                    <p class="text-md text-gray-400 mt-1 font-medium">Ingeniería de Sistemas e Informática</p>
+                    <div class="flex items-center justify-center sm:justify-start gap-2 mt-3 text-neon-purple bg-neon-purple/5 border border-neon-purple/20 px-4 py-2 rounded-lg inline-flex">
+                        <i data-lucide="university" class="w-4 h-4"></i>
+                        <p class="text-sm font-semibold">Universidad Continental</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-sm text-gray-600 font-mono">Basado en el Paper "Attention Is All You Need" (2017)</p>
+        <p class="text-xs mt-2 text-gray-700 font-mono">HTML5 • Tailwind CSS • Vanilla JS • Lucide</p>
     </footer>
 
-    <!-- Inicializar íconos -->
+    <!-- Scripts de Interactividad y UI -->
     <script>
+        // Inicializar Iconos
         lucide.createIcons();
+
+        // 1. Lógica para el Scroll Reveal
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100; // Cuándo se activa la animación
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Llamada inicial
+
+        // 2. Lógica interactiva para la Fórmula QKV
+        function highlightFormula(type) {
+            // type = 'q', 'k', o 'v'
+            document.getElementById(`form-${type}-arg`).classList.add(`${type}-active`);
+            document.getElementById(`form-${type}-math`).classList.add(`${type}-active`);
+        }
+
+        function removeHighlight(type) {
+            document.getElementById(`form-${type}-arg`).classList.remove(`${type}-active`);
+            document.getElementById(`form-${type}-math`).classList.remove(`${type}-active`);
+        }
     </script>
 </body>
 </html>
